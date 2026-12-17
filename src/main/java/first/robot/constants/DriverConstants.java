@@ -1,9 +1,8 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package first.robot.constants;
 
+/** 駕駛手把相關的常數。 */
 public final class DriverConstants {
+  // Xbox 手把在 Driver Station USB 清單裡的編號。
+  // 官方範本預設是 1；請打開 Driver Station 看手把實際排在幾號，改成一樣的數字。
   public static final int DRIVER_CONTROLLER_PORT = 1;
 }

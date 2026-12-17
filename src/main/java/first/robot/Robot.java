@@ -1,24 +1,24 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package first.robot;
 
+import first.robot.constants.DriverConstants;
+import first.robot.mechanisms.Drivetrain;
+import first.robot.mechanisms.ExampleMechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
-import first.robot.constants.DriverConstants;
-import first.robot.mechanisms.ExampleMechanism;
 
 public class Robot extends OpModeRobot {
+  // 這裡只「建立」機構和手把；按鍵綁定寫在各個 OpMode（例如 DriverTeleop）裡
   final ExampleMechanism exampleMechanism = new ExampleMechanism();
-  final CommandGamepad exampleController =
+  final Drivetrain drivetrain = new Drivetrain();
+  final CommandGamepad driverController =
       new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
 
   public Robot() {}
 
   @Override
   public void robotPeriodic() {
+    // 指令排程器：每 20ms 跑一次，所有指令都是靠它在動（整個專案只能呼叫一次）
     Scheduler.getDefault().run();
   }
 }
