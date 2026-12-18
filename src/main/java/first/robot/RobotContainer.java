@@ -1,30 +1,50 @@
 package first.robot;
-import frc.robot.Constants.OperatorConstants;
-import frc.robot.subsystems.DriveSubsystem;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.button.CommandGamepad;
 
-public class RobotContainer {
-  private final DriveSubsystem driveSubsystem = new DriveSubsystem();
+import first.robot.constants.DriverConstants;
+import first.robot.systems.DriveSubsystem;
+import java.util.Objects;
+import org.wpilib.command3.button.CommandGamepad;
 
-  // 2027 用 CommandGamepad 讀 Xbox 手把
-  private final CommandGamepad driverController =
-      new CommandGamepad(OperatorConstants.DRIVER_CONTROLLER_PORT);
+/** 只建立一組底盤及手把。configureTeleop() 由 Teleop OpMode（例如 ExampleTeleop）呼叫。 */
+public final class RobotContainer {
+  private final DriveSubsystem driveSubsystem;
+  private final CommandGamepad driverController;
 
+  /** 預設駕駛指令是否已經綁定過，避免每次進入 Teleop 都重複建立。 */
+  private boolean teleopConfigured;
+
+  /** Robot 已有手把時，優先使用下方可傳入既有手把的建構子。 */
   public RobotContainer() {
-    configureBindings();
+    this(new DriveSubsystem());
   }
 
-  private void configureBindings() {
-    // 預設指令：沒有其他指令在用底盤時，就一直執行這個
-    // 搖桿往前推得到的是負數，所以加負號讓「往前推 = 往前開」
+  public RobotContainer(DriveSubsystem driveSubsystem) {
+    this(driveSubsystem, new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT));
+  }
+
+  public RobotContainer(DriveSubsystem driveSubsystem, CommandGamepad driverController) {
+    this.driveSubsystem = Objects.requireNonNull(driveSubsystem);
+    this.driverController = Objects.requireNonNull(driverController);
+  }
+
+  /**
+   * 每次進入 Teleop 時呼叫；實際只會綁定一次。
+   * Y 軸向前為負，因此在這裡統一反號。
+   */
+  public void configureTeleop() {
+    if (teleopConfigured) {
+      return;
+    }
+    if (!driveSubsystem.isReady()) {
+      // 底盤未啟用時直接說明原因，避免駕駛以為是手把或程式沒反應。
+      System.err.println("Teleop drive not bound: DriveSubsystem is not ready");
+      return;
+    }
     driveSubsystem.setDefaultCommand(
         driveSubsystem.tankDriveCommand(
-            () -> -driverController.getLeftY(), () -> -driverController.getRightY()));
-  }
-
-  public Command getAutonomousCommand() {
-    // 還沒有自動模式，先回傳 null（Robot.java 會檢查 null，不會當掉）
-    return null;
+            driverController.getHID()::isConnected,
+            () -> -driverController.getLeftY(),
+            () -> -driverController.getRightY()));
+    teleopConfigured = true;
   }
 }
