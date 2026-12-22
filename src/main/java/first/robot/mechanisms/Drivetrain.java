@@ -88,13 +88,18 @@ public class Drivetrain implements Mechanism {
     }
   }
 
-  /** 回傳一個「一直用搖桿數值開 tank drive」的指令，適合當預設指令。 */
-  public Command tankDriveCommand(DoubleSupplier leftSpeed, DoubleSupplier rightSpeed) {
+  /**
+   * 回傳一個「一直用搖桿數值開 arcade drive」的指令，適合當預設指令。
+   *
+   * @param xSpeed 前後速度，往前是正
+   * @param zRotation 轉向速度，往左轉（逆時針）是正
+   */
+  public Command arcadeDriveCommand(DoubleSupplier xSpeed, DoubleSupplier zRotation) {
     // runRepeatedly：每 20ms 執行一次括號裡的動作，每輪都會讓出給 Scheduler
     return runRepeatedly(
             () -> {
               if (configured) {
-                drive.tankDrive(leftSpeed.getAsDouble(), rightSpeed.getAsDouble());
+                drive.arcadeDrive(xSpeed.getAsDouble(), zRotation.getAsDouble());
               } else {
                 drive.stopMotor();
               }
@@ -103,6 +108,6 @@ public class Drivetrain implements Mechanism {
         .withPriority(Command.DEFAULT_PRIORITY - 1)
         // 被取消時（換模式、被別的指令搶走）馬上停車
         .whenCanceled(drive::stopMotor)
-        .named("Tank Drive");
+        .named("Arcade Drive");
   }
 }
